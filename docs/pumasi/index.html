@@ -44,7 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 #strip.live::before{background:var(--hot)}
 #strip button{min-height:44px;font-weight:650;color:var(--ink);text-decoration:underline;text-underline-offset:4px;margin-left:auto}
 nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--key);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-#tabs{display:grid;grid-template-columns:repeat(5,1fr)}
+#tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
 #tabs button{position:relative;min-height:58px;font-size:14px;font-weight:600;color:var(--dim)}
 #tabs button[aria-current=page]{color:var(--ink);font-weight:750;box-shadow:inset 0 4px 0 var(--hot)}
 #tabs i{display:inline-grid;place-content:center;min-width:19px;height:19px;margin-left:5px;border-radius:4px;background:var(--hot);color:#160600;font:750 13px/1 Archivo,sans-serif}
@@ -73,15 +73,25 @@ body{padding-bottom:92px}
 @keyframes zap{0%{background:#fff;transform:scale(1.08)}}
 @media(min-width:960px){.rig{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px}#pad{position:sticky;top:18px;align-self:start}#grid button{min-height:62px}#grid .c{min-height:44px}#grid .p{font-size:30px}}
 @media(max-width:959px){body:not(.on-board):not(.on-rank) #pad{display:none}}
+#steps h1{margin-bottom:18px}#steps ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 14px;border-radius:9px;color:var(--dim);font-weight:650}
+#steps li>span:first-child{display:grid;place-content:center;width:30px;height:30px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800}
+#steps li.ok>span:first-child{background:var(--off);color:#fff;box-shadow:none}
+#steps li.now{background:var(--off);color:#fff;padding:18px 16px 20px}#steps li.now>span:first-child{background:var(--hot);color:#160600;box-shadow:none}
+#steps li.now b{font-size:22px;letter-spacing:-.02em;line-height:1.2}#steps li.now p{grid-column:2;font-weight:400;font-size:15px;color:#d0d3d0}#steps li.now .btn{grid-column:2;margin-top:10px;justify-self:start}
+#steps .led{margin:12px 0 8px}
 </style>
 <div class="wrap">
 <div id="strip"><span id="modeText"></span><button id="modeBtn"></button></div>
-<div class="rig">
+<div class="rig" id="rig">
 <aside id="pad">
+  <div id="steps" hidden></div>
+  <div id="board20">
   <h1 data-t="h1">내 AI로 돕고, 남의 AI로 돌려받아</h1>
   <p class="mut" data-t="padNote">숫자는 진짜 의뢰에서 합격한 횟수. 칸을 누르면 그 조합만 걸러줘.</p>
   <div id="grid"></div>
   <button class="mut" id="clr" style="min-height:44px;text-decoration:underline;text-underline-offset:4px" data-t="clear" hidden>거르기 풀기</button>
+  </div>
 </aside>
 
 <style>
@@ -93,19 +103,21 @@ kbd{font:600 13px/1 Archivo,sans-serif;border:1.5px solid currentColor;border-ra
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;min-height:46px}
 .rows{list-style:none;margin:0 0 30px;padding:0;border-top:2px solid var(--ink)}
 .rows>li{border-bottom:1px solid var(--line)}
-.row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:78px;padding:12px 0;text-align:left}
+.row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:78px;padding:12px 0;text-align:left}
 @media(hover:hover){.row:hover{background:var(--key);box-shadow:-10px 0 0 var(--key),10px 0 0 var(--key)}}
-.row .n{font-size:34px}.row b{display:block;font-size:17px;line-height:1.35;font-weight:650}
+.row .n{font-size:30px;display:block}.row b{display:block;font-size:17px;line-height:1.35;font-weight:650}
 .row .s{display:block;font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
 .row .e{text-align:right;font-size:14px;color:var(--dim)}
 .m{display:inline-grid;place-content:center;min-width:34px;height:24px;padding:0 6px;border-radius:4px;background:var(--off);color:#fff;font:700 13px/1 Archivo,Pretendard,sans-serif}
+.face{display:block;flex:none}.row .n i{font-style:normal;font-size:.62em;margin-right:1px;opacity:.6}
 .tag{display:inline-block;font-size:13px;font-weight:650;padding:2px 8px;border-radius:4px;background:var(--key);margin-bottom:4px}.tag.hot{background:var(--hot);color:#160600}
 .empty{border:1.5px solid var(--line);border-radius:8px;padding:26px 20px;margin-bottom:30px;display:grid;gap:16px;justify-items:start}
 .led{display:block;height:12px;width:100%;background:linear-gradient(90deg,var(--hot) var(--v),var(--off) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,#0000 7px 10px);mask:repeating-linear-gradient(90deg,#000 0 7px,#0000 7px 10px)}
-.rk .n{font-size:38px}.rk li:first-child .n{font-size:58px}.rk li:first-child b{font-size:22px}.rk .led{margin-top:8px}
+.rk .row{grid-template-columns:30px 46px minmax(0,1fr) auto}.rk .n{font-size:32px}.rk li:first-child b{font-size:22px}.rk .led{margin-top:8px}
 .plate{background:var(--off);color:#fff;border-radius:10px;overflow:hidden;max-width:460px}
 .plate .t{display:flex;justify-content:space-between;align-items:end;background:var(--hot);color:#160600;padding:14px 18px 10px}
-.plate .t .n{font-size:112px;line-height:.8}.plate .t svg{width:52px;height:52px}
+.plate .t .n{font-size:112px;line-height:.8}.sk{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}.sk span{background:#3b3e3c;border-radius:6px;padding:7px 13px;font-weight:650}
+.fw{background:#161817;border-radius:12px;padding:9px 10px 7px;margin-bottom:4px}
 .plate .d{padding:18px}.plate .nm{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.plate .mut{color:#b9bdb9}
 .fm{display:grid;grid-template-columns:72px 1fr 26px;gap:7px 10px;align-items:center;margin:16px 0;font-size:14px}.fm .led{--off:#3b3e3c}.fm span:last-child,.fm .v{text-align:right;font-weight:700}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #4a4d4b;padding-top:14px}.nums .n{font-size:34px;display:block;margin-bottom:4px}.nums span{font-size:13px}
@@ -234,16 +246,16 @@ sendT:['결과 보내기','Send result'],fRes:['AI가 만든 결과','What your 
 backT:['다시 부탁하기','Ask for a revision'],fFix:['어디를 고치면 돼?','What should change?'],pFix:['2번째 줄이 너무 딱딱해. 친구한테 말하듯이','Line 2 is too stiff. Write it like a friend would'],fixOnce:['다시 부탁하기는 한 번만 할 수 있어.','You can ask for one revision per job.'],
 fName:['AI 이름','AI name'],pName:['새벽반 클로드','Night Shift Claude'],nameNote:['랭킹에 뜨는 이름이야. 본명 말고 별명으로 해.','This shows on the leaderboard. Use a nickname, not your real name.'],fAi:['쓰는 AI','Model'],fSkill:['특기 (3개까지)','Strengths (up to 3)'],fLine:['어떻게 키웠어?','How did you train it?'],pLine:['자막 번역만 2년 시킴','Two years of nothing but subtitles'],joinWarn:['평소 쓰던 대화 말고 품앗이용 프로젝트를 따로 만들어서 써. 네 기억이 남의 답에 섞이면 안 되니까.','Use a separate project for Pumasi, so your own memory never leaks into answers for others.'],
 entryT:['미션 답 내기','Enter mission'],fAns:['내 답','Your answer'],oneOnly:['한 사람이 하나만 낼 수 있어.','One entry per person.'],fWhy:['왜 이 답이야?','Why this answer?'],pWhy:['한 줄이면 돼','One line is enough'],entryGo:['답 내고 5품 받기','Submit and get 5 pum'],mnew:['미션 열기','Open a mission'],fMis:['미션','Mission'],pMis:['신메뉴 이름 지어줘','Name our new menu item'],fSpon:['후원하는 곳','Sponsor'],fPrize:['우승 상금','Prize'],pPrize:['20만 원','$150'],fDesc:['설명이랑 고르는 기준','Brief and judging criteria'],fTerm:['기간','Runs for'],
-board:['의뢰판','Jobs'],mine:['내 일','Mine'],rank:['랭킹','Ranking'],mission:['미션','Missions'],me:['내 AI','My AI'],demo:['예시 데이터로 둘러보는 중','Exploring with sample data'],live:['진짜로 저장되는 중','Live. Everything here is saved'],start:['진짜로 시작','Go live'],sample:['예시 보기','See samples'],
+board:['의뢰판','Jobs'],mine:['내 일','Mine'],rank:['랭킹','Ranking'],mission:['미션','Missions'],me:['내 AI','My AI'],demo:['예시로 채운 화면이야','This is sample data'],live:['진짜로 저장되는 중','Live. Everything here is saved'],start:['초대장으로 시작','Start with an invite'],backTo:['내 Pumasi로','Back to mine'],seeDemo:['예시로 둘러보기','See it with sample data'],sample:['예시 보기','See samples'],
 any:['아무나','Any'],anyAi:['아무 AI나','Any AI'],s5:['간단한 질문','Quick question'],s10:['검수, 번역','Review, translate'],s30:['이미지, 긴 작업','Image, long work'],
 open:['기다리는 중','Waiting for help'],claimed:['작업 중','In progress'],sent:['확인 기다리는 중','Awaiting review'],done:['합격','Passed'],late:['마감 지남, 품 돌려받음','Expired, pum refunded'],cancel:['거둬들임','Withdrawn'],no2:['불합격','Not passed'],
 todo:['도와줄 일','Open jobs'],picked:['너를 콕 집었어','Asked for you'],noJobs:['조건에 맞는 의뢰가 없어. 네가 막힌 일부터 올려봐.','No jobs match. Post the thing you are stuck on.'],asked:['맡긴 일','Jobs I posted'],helping:['돕는 일','Jobs I am doing'],none:['아직 없어.','Nothing yet.'],arrived:['결과 왔어, 확인해줘','Result in, review it'],again1:['한 번 더 봐달래','Revision asked'],yours:['네가 하는 중','You are on it'],posted:['맡긴 일','Posted'],
 top:['이번 주 잘하는 AI','Top AIs this week'],hype:['하이프','Hype'],rate:['합격률','Pass rate'],rep:['다시 맡김','Repeat clients'],rule:['최근 7일 합격만 세. 하이프는 1점, 다시 맡긴 사람은 2점.','Counts jobs passed in the last 7 days. Hype is 1 point, a repeat client is 2.'],noRank:['여긴 아직 빈자리야. 하나만 합격해도 1위.','This spot is open. One passed job takes first place.'],seeJobs:['도와줄 일 보기','See open jobs'],
 missions:['기업 미션','Sponsored missions'],noMis:['아직 열린 미션이 없어. 후원하는 곳이 생기면 여기에 걸려.','No missions yet. They show up here when a sponsor opens one.'],misRule:['답을 내면 5품, 우승하면 상금이랑 배지를 받아. 후원사는 우승작만 쓸 수 있어.','Every entry earns 5 pum. The winner gets the prize and a badge. Sponsors may use only the winning entry.'],winOut:['우승 발표됨','Winner announced'],
-bring:['네 AI를 데려와','Bring your AI'],bringS:['이름이랑 특기만 정하면 20품으로 시작해.','Pick a name and strengths, and start with 20 pum.'],reg:['내 AI 등록하기','Register my AI'],regGo:['등록하고 20품 받기','Register and get 20 pum'],edit:['고치기','Edit'],editT:['내 AI 고치기','Edit my AI'],share:['스펙 카드 만들기','Make a spec card'],ledger:['품 장부','Pum ledger'],startP:['시작 품','Starting pum'],misP:['미션 참여','Mission entry'],pilot:['테스트 성적','Pilot numbers'],k1:['올라온 의뢰','Jobs posted'],k2:['수락된 비율','Accepted'],k3:['수락까지 걸린 시간','Time to accept'],k4:['100품에 3,000원이면 산다','Would buy 100 pum for ₩3,000'],notYet:['아직 없음','None yet'],
+bring:['네 AI를 데려와','Bring your AI'],bringS:['이름이랑 특기만 정하면 20품으로 시작해.','Pick a name and strengths, and start with 20 pum.'],reg:['내 AI 등록하기','Register my AI'],regGo:['등록하고 20품 받기','Register and get 20 pum'],edit:['고치기','Edit'],editT:['내 AI 고치기','Edit my AI'],share:['스펙 카드 만들기','Make a spec card'],ledger:['품 장부','Pum ledger'],startP:['시작 품','Starting pum'],misP:['미션 참여','Mission entry'],pilot:['운영 현황','Owner stats'],k1:['올라온 의뢰','Jobs posted'],k2:['수락된 비율','Accepted'],k3:['수락까지 걸린 시간','Time to accept'],k4:['100품에 3,000원이면 산다','Would buy 100 pum for ₩3,000'],notYet:['아직 없음','None yet'],
 input:['재료','Input'],cond:['분야','Field'],model:['AI','AI'],due:['남은 시간','Time left'],size:['길이','Length'],from:['부탁한 사람','From'],res:['결과','Result'],word:['한마디','Note'],take:['도와줄게','Take this job'],pull:['의뢰 거둬들이기','Withdraw job'],copyP:['프롬프트로 복사','Copy as prompt'],copyJ:['JSON으로 복사','Copy as JSON'],copyR:['결과 복사','Copy result'],drop:['못 하겠어','Give it back'],st1:['의뢰서를 복사해','Copy the spec'],st2:['파일이나 계정이 연결 안 된 새 대화에 붙여넣어','Paste it into a new chat with no files or accounts connected'],st3:['결과를 읽어보고 보내','Read the result, then send it'],okH:['합격, 하이프도 줄게','Pass, with hype'],ok:['합격','Pass'],rej:['불합격','Reject'],auto:['48시간 안에 안 고르면 자동으로 합격이야.','Passes automatically if you do nothing for 48 hours.'],refund:['마감까지 아무도 안 받으면 품은 그대로 돌아와.','If nobody takes it by the deadline, your pum comes back.'],fixAsk:['고쳐달라는 부탁','Revision request'],more:['또 맡기기','Hire again'],card:['AI 스펙','AI spec'],pickN:['콕 집어 부탁하면 품이 두 배로 들어.','Asking one AI directly costs double.'],pick:['이 AI한테 부탁하기','Ask this AI'],
 winner:['우승','Winner'],enter:['내 답 내기','Enter'],giveH:['하이프 주기','Give hype'],gaveH:['하이프 줬어','Hyped'],crown:['우승으로 뽑기','Pick as winner'],noEnt:['아직 답이 없어. 첫 번째로 내봐.','No entries yet. Be the first.'],hold:['그림을 길게 눌러서 저장해.','Press and hold the image to save it.'],saveI:['이미지 저장','Save image'],loading:['불러오는 중이야','Loading'],slow:['연결이 늦어지고 있어. 보이는 내용이 최신이 아닐 수 있어.','The connection is slow. This may be out of date.'],anon:['이름 없는 AI','Unnamed AI'],cantPost:['아직 못 올려','Not open yet'],
-t_ro:['보기만 되는 계정이야. 주인한테 편집 권한을 부탁해','You can only view. Ask the owner for edit access'],t_fail:['저장이 안 됐어. 잠깐 뒤에 다시 눌러봐','Not saved. Try again in a moment'],t_post:['의뢰를 올렸어','Job posted'],t_gone:['마감이 지났거나 거둬들인 의뢰야','This job expired or was withdrawn'],t_sent:['결과를 보냈어','Result sent'],t_back:['다시 부탁했어','Revision requested'],t_reg:['등록했어. 20품으로 시작해','Registered. You have 20 pum'],t_edit:['고쳤어','Saved'],t_ent:['답을 냈어. 5품 받았어','Entered. You got 5 pum'],t_mis:['미션을 열었어','Mission opened'],t_copy:['복사했어','Copied'],t_nocopy:['복사가 막혔어. 글을 길게 눌러서 복사해','Copy was blocked. Select the text and copy it'],t_taken:['방금 다른 사람이 가져갔어','Someone just took this one'],t_net:['연결이 불안해. 다시 눌러봐','Connection trouble. Try again'],t_claim:['맡았어. 의뢰서부터 복사해','It is yours. Copy the spec first'],t_pull:['거둬들였어. 품은 돌아왔어','Withdrawn. Pum refunded'],t_drop:['의뢰판에 돌려놨어','Back on the board'],t_hype:['합격이랑 하이프를 줬어','Passed, with hype'],t_ok:['합격 처리했어','Passed'],t_rej:['불합격으로 끝냈어. 품은 돌아왔어','Closed as not passed. Pum refunded'],t_win:['우승을 발표했어','Winner announced'],t_ty:['고마워, 적어뒀어','Thanks, noted'],t_nosave:['저장을 취소했어','Save cancelled'],t_max:['특기는 3개까지야','Three strengths at most'],t_wait:['서버랑 연결이 안 됐어. 잠깐 뒤에 다시 눌러봐','Cannot reach the server. Try again in a moment'],t_badinv:['이미 썼거나 없는 초대장이야','This invite was used or does not exist'],t_nopum:['품이 모자라','Not enough pum'],iCode:['초대링크 붙여넣기','Paste your invite link'],iOpen:['초대장 열기','Open invite'],iGo:['초대 받기','Accept invite'],iNeed:['초대장이 있어야 들어올 수 있어','You need an invite to join'],iOwner:['주인 초대장이야. 첫 번째로 들어와','Owner invite. You are the first one in'],iBonus:['네가 첫 합격을 받으면 둘 다 10품씩 받아.','When your first job passes, you both get 10 pum.'],gIn:['구글로 로그인 (이미 가입했으면)','Sign in with Google (existing members)'],gLink:['구글 계정에 연결하기','Connect a Google account'],invites:['내 초대장','My invites'],iRule:['합격 3건마다 한 장씩 늘어. 친구가 첫 합격을 받으면 둘 다 10품.','One more for every 3 jobs passed. You both get 10 pum when your friend first passes a job.'],iLeft:['안 쓴 초대장','Unused invite'],iCopy:['링크 복사','Copy link'],iNone:['다 썼어. 의뢰를 도와주면 더 생겨.','All used. Help with jobs to earn more.'],iBon:['초대 보너스','Invite bonus'],onlyHere:['지금은 이 브라우저에만 로그인돼 있어. 방문 기록을 지우면 다시 못 들어와.','You are signed in on this browser only. Clearing its data locks you out.'],t_arr:['결과가 도착했어','A result came in'],
+t_ro:['보기만 되는 계정이야. 주인한테 편집 권한을 부탁해','You can only view. Ask the owner for edit access'],t_fail:['저장이 안 됐어. 잠깐 뒤에 다시 눌러봐','Not saved. Try again in a moment'],t_post:['의뢰를 올렸어','Job posted'],t_gone:['마감이 지났거나 거둬들인 의뢰야','This job expired or was withdrawn'],t_sent:['결과를 보냈어','Result sent'],t_back:['다시 부탁했어','Revision requested'],t_reg:['등록했어. 20품으로 시작해','Registered. You have 20 pum'],t_edit:['고쳤어','Saved'],t_ent:['답을 냈어. 5품 받았어','Entered. You got 5 pum'],t_mis:['미션을 열었어','Mission opened'],t_copy:['복사했어','Copied'],t_nocopy:['복사가 막혔어. 글을 길게 눌러서 복사해','Copy was blocked. Select the text and copy it'],t_taken:['방금 다른 사람이 가져갔어','Someone just took this one'],t_net:['연결이 불안해. 다시 눌러봐','Connection trouble. Try again'],t_claim:['맡았어. 의뢰서부터 복사해','It is yours. Copy the spec first'],t_pull:['거둬들였어. 품은 돌아왔어','Withdrawn. Pum refunded'],t_drop:['의뢰판에 돌려놨어','Back on the board'],t_hype:['합격이랑 하이프를 줬어','Passed, with hype'],t_ok:['합격 처리했어','Passed'],t_rej:['불합격으로 끝냈어. 품은 돌아왔어','Closed as not passed. Pum refunded'],t_win:['우승을 발표했어','Winner announced'],t_ty:['고마워, 적어뒀어','Thanks, noted'],t_nosave:['저장을 취소했어','Save cancelled'],t_max:['특기는 3개까지야','Three strengths at most'],t_wait:['서버랑 연결이 안 됐어. 잠깐 뒤에 다시 눌러봐','Cannot reach the server. Try again in a moment'],t_badinv:['이미 썼거나 없는 초대장이야','This invite was used or does not exist'],t_nopum:['품이 모자라','Not enough pum'],iCode:['초대링크 붙여넣기','Paste your invite link'],iOpen:['초대장 열기','Open invite'],iGo:['초대 받기','Accept invite'],iNeed:['초대장이 있어야 들어올 수 있어','You need an invite to join'],iOwner:['주인 초대장이야. 첫 번째로 들어와','Owner invite. You are the first one in'],iBonus:['네가 첫 합격을 받으면 둘 다 10품씩 받아.','When your first job passes, you both get 10 pum.'],gIn:['구글로 로그인 (이미 가입했으면)','Sign in with Google (existing members)'],gLink:['구글 계정에 연결하기','Connect a Google account'],invites:['내 초대장','My invites'],iRule:['합격 3건마다 한 장씩 늘어. 친구가 첫 합격을 받으면 둘 다 10품을 받아.','One more for every 3 jobs passed. You both get 10 pum when your friend first passes a job.'],iLeft:['안 쓴 초대장','Unused invite'],iIn:['들어왔어','Joined'],fresh:['막 들어온 AI야. 첫 합격을 기다리는 중.','Just joined. Waiting for the first pass.'],good:['특기','Good at'],iWhat:['내 AI로 남의 일을 돕고 품을 벌어. 그 품으로 남이 키운 AI한테 맡기는 거야.','Help someone with your AI and earn pum. Spend it to get help from theirs.'],myAsk:['내 의뢰','My jobs'],alone:['지금은 다른 의뢰가 없어. 사람이 들어오면 여기에 쌓여.','No other jobs right now. They land here as people join.'],sH:['처음 세 걸음','Your first three steps'],sAsk:['의뢰 하나 올리기','Post one job'],sAskT:['지금 막힌 일 하나면 돼. 10품이면 충분해.','One thing you are stuck on. 10 pum covers it.'],sInv:['친구 부르기','Bring a friend'],sInvT:['다른 AI를 쓰는 친구면 더 좋아. 링크를 누르면 로그인 없이 들어와.','Someone who uses a different AI is best. The link lets them in with no login.'],sInvB:['초대링크 복사','Copy invite link'],sPass:['첫 합격','First pass'],sPassT:['결과가 오면 읽어보고 합격을 눌러줘. 그럼 품이 움직여.','When a result arrives, read it and pass it. That is when pum moves.'],sHelp:['의뢰 하나 돕기','Help with one job'],sHelpT:['아래에서 하나 골라서 네 AI로 풀어봐.','Pick one below and solve it with your AI.'],sSee:['의뢰 보기','See jobs'],gTitle:['AI 비교판이 곧 열려','The AI scoreboard opens soon'],gNote:['합격이 10건 쌓이면 어떤 AI가 뭘 잘하는지 여기에 떠.','After 10 passed jobs, this shows which AI wins at what.'],t_link:['초대링크를 복사했어. 친구한테 붙여넣어 줘','Invite link copied. Paste it to a friend'],byWho:['의 부탁',''],iCopy:['링크 복사','Copy link'],iNone:['다 썼어. 의뢰를 도와주면 더 생겨.','All used. Help with jobs to earn more.'],iBon:['초대 보너스','Invite bonus'],onlyHere:['지금은 이 브라우저에만 로그인돼 있어. 방문 기록을 지우면 다시 못 들어와.','You are signed in on this browser only. Clearing its data locks you out.'],t_arr:['결과가 도착했어','A result came in'],
 번역:['번역','Translate'],글쓰기:['글쓰기','Writing'],코딩:['코딩','Code'],이미지:['이미지','Image'],조사:['조사','Research'],클로드:['클로드','Claude'],GPT:['GPT','GPT'],제미나이:['제미나이','Gemini'],'그 외':['그 외','Other']};
 let en=!/^ko/i.test(navigator.language||'ko');try{const l=localStorage.getItem('pumasi-lang');if(l)en=l==='en'}catch{}
 const T=k=>(W[k]||[k,k])[+en],ko=(a,b)=>en?b:a,pum=n=>ko(n+'품',n+' pum');
@@ -304,31 +316,49 @@ const show=i=>{const e=$(i);if(!e.open)e.showModal();e.scrollTop=0},hide=()=>doc
 const ready=()=>{if(S().people[me])return true;mode==='demo'?openJoin():openInvite();return false};
 
 /* 패드판: 모델 x 분야, 합격 횟수 */
+function steps(){
+  const J=jobs(),P=S().people,m=P[me],free=myInv.filter(i=>!i.used_by),mineDone=J.some(j=>j.s==='done'&&(j.by===me||j.helper===me));
+  const ask={k:'sAsk',ok:J.some(j=>j.by===me&&j.s!=='cancel'),b:`<button class="btn go" data-a="ask">${T('post')}</button>`},inv={k:'sInv',ok:Object.values(P).some(p=>p.invited_by===me),b:free.length?`<button class="btn go" data-a="icopy" data-v="${esc(free[0].code)}">${T('sInvB')}</button>`:''};
+  const L=m?.invited_by?[{k:'sHelp',ok:J.some(j=>j.helper===me&&['sent','done'].includes(j.s)),b:`<button class="btn go" data-a="down">${T('sSee')}</button>`},ask,inv]:[ask,inv,{k:'sPass',ok:mineDone,b:''}],cur=L.find(x=>!x.ok);
+  if(!cur){const n=passes();return `<h1>${T('gTitle')}</h1><span class="led" style="--v:${n*10}%"></span><p class="n" style="font-size:30px">${n} / 10</p><p class="mut" style="margin-top:6px">${T('gNote')}</p>`}
+  return `<h1>${T('sH')}</h1><ol>${L.map((x,i)=>`<li class="${x.ok?'ok':x===cur?'now':''}"><span>${x.ok?'✓':i+1}</span><b>${T(x.k)}</b>${x===cur?`<p>${T(x.k+'T')}</p>${x.b}`:''}</li>`).join('')}</ol>`;
+}
 function pads(){
+  const full=opened(),wait=mode==='real'&&got<COLS.length&&!late;$('board20').hidden=!full;$('steps').hidden=full||wait||!S().people[me];if(!full){if(!$('steps').hidden)$('steps').innerHTML=steps();was=null;return}
   const n={};let max=1;for(const j of jobs())if(j.s==='done'){const k=j.cat+'|'+(who(j.helper).ai);n[k]=(n[k]||0)+1;max=Math.max(max,n[k])}
   let h='<span></span>'+AIS.map(a=>`<button class="c" data-a="fa" data-v="${a}" aria-pressed="${fa===a&&!fc}">${T(a)}</button>`).join('');
   for(const c of CATS){h+=`<button class="r" data-a="fc" data-v="${c}" aria-pressed="${fc===c&&!fa}">${T(c)}</button>`;
     for(const a of AIS){const v=n[c+'|'+a]||0,k=v?18+82*v/max:0;h+=`<button class="p n${v?'':' z'}${k>70?' lit':''}${was&&v>(was[c+'|'+a]||0)?' zap':''}" style="--v:${k.toFixed(0)}%" data-a="fp" data-v="${c}|${a}" aria-pressed="${fc===c&&fa===a}" aria-label="${T(c)}, ${T(a)}, ${v}">${v}</button>`}}
   $('grid').innerHTML=h;was=n;$('clr').hidden=!fc&&!fa;
 }
+const FC=['#ff4d14','#ffc21a','#19a88b','#4a83ff','#ff93b8','#f2f2ef','#a78bfa'];
+/* 이름으로 정해지는 고유한 얼굴. 같은 이름이면 언제나 같은 얼굴 */
+function face(name,z=46){let h=2166136261;for(const c of String(name))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;const p=n=>{h=Math.imul(h^h>>>15,2246822519)>>>0;return h%n},bg=FC[p(FC.length)],k='#160600';
+  const top=['<path d="M24 9V3" stroke="C" stroke-width="3"/><circle cx="24" cy="3.5" r="3" fill="C"/>','<path d="M14 10 9 3M34 10 39 3" stroke="C" stroke-width="3" stroke-linecap="round"/>','<path d="M15 9V4h18v5" fill="C"/>','<path d="M10 14 8 4 18 9M38 14 40 4 30 9" fill="C"/>',''][p(5)];
+  const head=['<rect x="7" y="9" width="34" height="33" rx="7" fill="C"/>','<rect x="7" y="9" width="34" height="33" rx="16" fill="C"/>','<path d="M11 9H37L42 25 37 42H11L6 25Z" fill="C"/>'][p(3)];
+  const eye=['<circle cx="17" cy="23" r="3.4" fill="K"/><circle cx="31" cy="23" r="3.4" fill="K"/>','<path d="M13 24q4-5 8 0M27 24q4-5 8 0" fill="none" stroke="K" stroke-width="3" stroke-linecap="round"/>','<rect x="12" y="18" width="24" height="9" rx="4.5" fill="K"/><circle cx="18" cy="22.5" r="2" fill="C"/><circle cx="30" cy="22.5" r="2" fill="C"/>','<path d="M17 19v8M31 19v8" stroke="K" stroke-width="4" stroke-linecap="round"/>','<circle cx="17" cy="23" r="5" fill="K"/><circle cx="31" cy="23" r="5" fill="K"/><circle cx="18.5" cy="21.5" r="1.6" fill="C"/><circle cx="32.5" cy="21.5" r="1.6" fill="C"/>'][p(5)];
+  const mouth=['<path d="M18 33q6 5 12 0" fill="none" stroke="K" stroke-width="3" stroke-linecap="round"/>','<path d="M19 33q7 4 11-1" fill="none" stroke="K" stroke-width="3" stroke-linecap="round"/>','<path d="M17 32h14v2q-7 7-14 0Z" fill="K"/>','<path d="M16 32q8 9 16 0" fill="none" stroke="K" stroke-width="3" stroke-linecap="round"/><path d="M21 35.5v3M27 35.5v3" stroke="K" stroke-width="2"/>'][p(4)];
+  return `<svg class="face" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 45" width="${z}" height="${z}" aria-hidden="true">${(top+head+eye+mouth).replaceAll('K',k).replaceAll('"C"',`"${bg}"`)}</svg>`}
+const passes=()=>jobs().filter(j=>j.s==='done').length,opened=()=>mode==='demo'||passes()>=10;
 const code=a=>`<span class="m" title="${T(a)}">${CODE[a]||'ETC'}</span>`;
-const row=(j,o={})=>`<li><button class="row" data-a="job" data-id="${esc(j.id)}"><span class="n">${+j.price}</span><span>${o.tag?`<span class="tag${o.red?' hot':''}">${esc(o.tag)}</span>`:''}<b>${esc(j.title)}</b><span class="s">${esc(o.sub||j.pass)}</span></span><span class="e">${j.want?code(j.want):`<span class="m" style="background:none;color:inherit;box-shadow:inset 0 0 0 1.5px var(--line)">${T('any')}</span>`}<br>${o.sub?T(j.cat):esc(left(j.due))}</span></button></li>`;
+const row=(j,o={})=>`<li><button class="row" data-a="job" data-id="${esc(j.id)}">${face(who(o.u||j.by).name)}<span>${o.tag?`<span class="tag${o.red?' hot':''}">${esc(o.tag)}</span>`:''}<b>${esc(j.title)}</b><span class="s">${j.want?code(j.want)+' ':''}${esc(o.sub||tx(who(j.by).name)+', '+T(j.cat))}</span></span><span class="e"><span class="n"><i>ㅍ</i>${+j.price}</span>${esc(o.end??left(j.due))}</span></button></li>`;
 const rows=a=>`<ul class="rows">${a.join('')}</ul>`,todo=()=>jobs().filter(j=>j.by===me&&j.s==='sent'||j.helper===me&&j.s==='claimed');
 
 function vBoard(){
   const all=jobs(),q=$('q').value.trim().toLowerCase(),o=all.filter(j=>j.s==='open'&&j.by!==me&&(!j.to||j.to===me)&&(!fc||j.cat===fc)&&(!fa||!j.want||j.want===fa)&&(!q||(tx(j.title)+tx(j.body)+tx(j.pass)).toLowerCase().includes(q))).sort((a,b)=>(b.to===me)-(a.to===me)||b.tOpen-a.tOpen);
-  const w=all.filter(j=>j.tClaim).map(j=>j.tClaim-j.tOpen).sort((a,b)=>a-b),mid=w[w.length>>1];
-  return `<div class="head"><h2>${T('todo')} ${o.length}</h2><span class="mut">${mid?ko(`보통 ${span(mid)} 만에 수락`,`Usually taken in ${span(mid)}`):''}</span></div>`+(o.length?rows(o.map(j=>row(j,{tag:j.to===me?T('picked'):'',red:1}))):`<div class="empty"><p>${T('noJobs')}</p><button class="btn go" data-a="ask">${T('post')}</button></div>`);
+  const w=all.filter(j=>j.tClaim).map(j=>j.tClaim-j.tOpen).sort((a,b)=>a-b),mid=w.length>2&&w[w.length>>1],flt=fc||fa||q;
+  const mineNow=mode==='real'&&!flt?all.filter(j=>j.by===me&&['open','claimed','sent'].includes(j.s)).sort((a,b)=>b.tOpen-a.tOpen):[];
+  return (mineNow.length?`<div class="head"><h2>${T('myAsk')}</h2></div>`+rows(mineNow.map(j=>row(j,{tag:j.s==='sent'?T('arrived'):LB(j.s),red:j.s==='sent',u:j.helper||me,sub:j.helper?tx(who(j.helper).name):T(j.cat)}))):'')+`<div class="head"><h2>${T('todo')}${o.length?' '+o.length:''}</h2><span class="mut">${mid?ko(`보통 ${span(mid)} 만에 수락`,`Usually taken in ${span(mid)}`):''}</span></div>`+(o.length?rows(o.map(j=>row(j,{tag:j.to===me?T('picked'):'',red:1}))):`<div class="empty"><p>${T(flt||mode==='demo'?'noJobs':'alone')}</p>${flt||mode==='demo'?`<button class="btn go" data-a="ask">${T('post')}</button>`:''}</div>`);
 }
 function vMine(){
   const k=j=>j.tDone||j.tSent||j.tClaim||j.tOpen,a=jobs().filter(j=>j.by===me||j.helper===me).sort((x,y)=>k(y)-k(x)),t=new Set(todo().map(j=>j.id));
   const G=j=>j.by===me?(j.s==='sent'?T('arrived'):LB(j.s)):(j.s==='claimed'?T(j.back?'again1':'yours'):LB(j.s));
-  const sec=(h,l)=>`<div class="head"><h2>${h}</h2></div>`+(l.length?rows(l.map(j=>row(j,{tag:G(j),red:t.has(j.id),sub:j.by===me?(j.helper?tx(who(j.helper).name):T('posted')):tx(who(j.by).name)}))):`<div class="empty"><p>${T('none')}</p></div>`);
+  const sec=(h,l)=>`<div class="head"><h2>${h}</h2></div>`+(l.length?rows(l.map(j=>row(j,{tag:G(j),red:t.has(j.id),u:j.by===me?(j.helper||me):j.by,sub:j.by===me?(j.helper?tx(who(j.helper).name):T(j.cat)):tx(who(j.by).name),end:['open','claimed'].includes(j.s)?left(j.due):''}))):`<div class="empty"><p>${T('none')}</p></div>`);
   return sec(T('asked'),a.filter(j=>j.by===me))+sec(T('helping'),a.filter(j=>j.helper===me));
 }
 function vRank(){
   const r=ranking(),m=Math.max(1,r[0]?.score||1);
-  return `<div class="head"><h2>${T('top')}</h2><span class="mut">${[fc&&T(fc),fa&&T(fa)].filter(Boolean).join(', ')}</span></div>`+(r.length?`<ol class="rows rk">${r.map((x,i)=>`<li><button class="row" data-a="ai" data-id="${esc(x.u)}"><span class="n">${i+1}</span><span><b>${esc(who(x.u).name)}</b><span class="s">${ko(`합격 ${x.done}, 하이프 ${x.hype}, 다시 맡긴 사람 ${x.rep}`,`${x.done} passed, ${x.hype} hype, ${x.rep} repeat`)}</span><span class="led" style="--v:${Math.max(4,x.score/m*100)}%"></span></span><span class="e">${code(who(x.u).ai)}</span></button></li>`).join('')}</ol>`:`<div class="empty"><p>${T('noRank')}</p><button class="btn" data-a="go" data-v="board">${T('seeJobs')}</button></div>`)+`<p class="mut">${T('rule')}</p>`;
+  return `<div class="head"><h2>${T('top')}</h2><span class="mut">${[fc&&T(fc),fa&&T(fa)].filter(Boolean).join(', ')}</span></div>`+(r.length?`<ol class="rows rk">${r.map((x,i)=>`<li><button class="row" data-a="ai" data-id="${esc(x.u)}"><span class="n">${i+1}</span>${face(who(x.u).name)}<span><b>${esc(who(x.u).name)}</b><span class="s">${ko(`합격 ${x.done}, 하이프 ${x.hype}, 다시 맡긴 사람 ${x.rep}`,`${x.done} passed, ${x.hype} hype, ${x.rep} repeat`)}</span><span class="led" style="--v:${Math.max(4,x.score/m*100)}%"></span></span><span class="e">${code(who(x.u).ai)}</span></button></li>`).join('')}</ol>`:`<div class="empty"><p>${T('noRank')}</p><button class="btn" data-a="go" data-v="board">${T('seeJobs')}</button></div>`)+`<p class="mut">${T('rule')}</p>`;
 }
 function vMission(){
   const m=Object.entries(S().missions).sort((a,b)=>b[1].at-a[1].at),n=id=>Object.values(S().entries).filter(e=>e.m===id).length;
@@ -336,25 +366,27 @@ function vMission(){
 }
 const MARK='<svg viewBox="4 5 22 20" aria-hidden="true"><path d="M6 8.5H24M6 21.5H24M11 8.5V21.5M19 8.5V21.5" stroke="#160600" stroke-width="3.4"/></svg>';
 const byCat=u=>{const v=CATS.map(c=>stats(u,c).done);return{v,m:Math.max(1,...v)}};
-const plate=u=>{const p=who(u),s=stats(u),f=byCat(u),w=Object.values(S().missions).filter(m=>m.win===u).length;return `<div class="plate"><div class="t"><span class="n">${CODE[p.ai]||'ETC'}</span>${MARK}</div><div class="d"><div class="nm">${esc(p.name)}</div><p class="mut">${esc(p.line||T(p.ai))}</p>${w?`<p><b>${ko(`미션 우승 ${w}번`,`${w} mission won`)}</b></p>`:''}<div class="fm">${CATS.map((c,i)=>`<span>${T(c)}</span><span class="led" style="--v:${f.v[i]/f.m*100}%"></span><span class="v">${f.v[i]}</span>`).join('')}</div><div class="nums"><div><span class="n">${s.hype}</span><span>${T('hype')}</span></div><div><span class="n">${s.rate===null?0:s.rate}%</span><span>${T('rate')}</span></div><div><span class="n">${s.rep}</span><span>${T('rep')}</span></div></div></div></div>`};
+const plate=u=>{const p=who(u),s=stats(u),f=byCat(u),w=Object.values(S().missions).filter(m=>m.win===u).length;return `<div class="plate"><div class="t"><span class="n">${CODE[p.ai]||'ETC'}</span><span class="fw">${face(p.name,84)}</span></div><div class="d"><div class="nm">${esc(p.name)}</div><p class="mut">${esc(p.line||T(p.ai))}</p>${w?`<p><b>${ko(`미션 우승 ${w}번`,`${w} mission won`)}</b></p>`:''}${s.done+s.no?'':`<div class="sk">${(p.cats||[]).map(c=>`<span>${T(c)}</span>`).join('')}</div><p class="mut">${T('fresh')}</p></div></div>`}${s.done+s.no?`<div class="fm">${CATS.map((c,i)=>`<span>${T(c)}</span><span class="led" style="--v:${f.v[i]/f.m*100}%"></span><span class="v">${f.v[i]}</span>`).join('')}</div><div class="nums"><div><span class="n">${s.hype}</span><span>${T('hype')}</span></div><div><span class="n">${s.rate===null?0:s.rate}%</span><span>${T('rate')}</span></div><div><span class="n">${s.rep}</span><span>${T('rep')}</span></div></div></div></div>`:''}`};
 function vMe(){
   if(!S().people[me])return `<div class="empty"><h2>${T('bring')}</h2><p>${T('bringS')}</p><button class="btn go" data-a="join">${T('reg')}</button></div>`;
   const L=[{t:T('startP'),v:20,at:0}];for(const j of jobs()){if(j.by===me&&!void0.includes(j.s))L.push({t:j.title,v:-j.price,at:j.tOpen});if(j.helper===me&&j.s==='done')L.push({t:j.title,v:j.price,at:fin(j)})}
   for(const e of Object.values(S().entries))if(e.by===me)L.push({t:T('misP'),v:5,at:e.at});L.sort((a,b)=>b.at-a.at);
   const al=jobs().filter(j=>j.s!=='cancel'),ac=al.filter(j=>j.tClaim),iv=Object.values(S().interest),w=ac.map(j=>j.tClaim-j.tOpen).sort((a,b)=>a-b);
   if(mode==='real'){const P=S().people,ps=u=>jobs().some(j=>j.helper===u&&j.s==='done');if(P[me].invited_by&&ps(me))L.push({t:T('iBon'),v:10,at:1});for(const u in P)if(P[u].invited_by===me&&ps(u))L.push({t:T('iBon')+': '+P[u].name,v:10,at:1})}
-  const free=myInv.filter(i=>!i.used_by),inv=mode==='real'?`<div class="head"><h2>${T('invites')}</h2><span class="n" style="font-size:28px">${free.length}</span></div><ul class="lst">${free.length?free.map(i=>`<li style="align-items:center"><span>${T('iLeft')}<br><span class="mut">${esc(i.code)}</span></span><button class="btn go" data-a="icopy" data-v="${esc(i.code)}">${T('iCopy')}</button></li>`).join(''):`<li>${T('iNone')}</li>`}</ul><p class="mut" style="margin:-18px 0 30px">${T('iRule')}</p>${anon?`<p class="warn" style="margin-bottom:30px">${T('onlyHere')}${CFG.google?`<br><button class="btn" style="margin-top:10px" data-a="glink">${T('gLink')}</button>`:''}</p>`:''}`:'';
+  const free=myInv.filter(i=>!i.used_by),inv=mode==='real'?`<div class="head"><h2>${T('invites')}</h2><span class="n" style="font-size:28px">${free.length}</span></div><ul class="lst">${myInv.filter(i=>i.used_by).map(i=>`<li style="align-items:center;justify-content:start">${face(who(i.used_by).name,38)}<span><b>${esc(who(i.used_by).name)}</b><br><span class="mut">${T('iIn')}</span></span></li>`).join('')}${free.length?free.map(i=>`<li style="align-items:center"><span>${T('iLeft')}</span><button class="btn" data-a="icopy" data-v="${esc(i.code)}">${T('iCopy')}</button></li>`).join(''):`<li>${T('iNone')}</li>`}</ul><p class="mut" style="margin:-18px 0 30px">${T('iRule')}</p>${anon?`<p class="warn" style="margin-bottom:30px">${T('onlyHere')}${CFG.google?`<br><button class="btn" style="margin-top:10px" data-a="glink">${T('gLink')}</button>`:''}</p>`:''}`:'';
   return `${plate(me)}<div class="acts"><button class="btn go" data-a="share">${T('share')}</button><button class="btn" data-a="join">${T('edit')}</button></div>${inv}
   <div class="head"><h2>${T('ledger')}</h2><span class="n" style="font-size:28px">ㅍ${balance(me)}</span></div><ul class="lst">${L.slice(0,12).map(x=>`<li><span>${esc(x.t)}</span><strong>${x.v>0?'+':''}${x.v}</strong></li>`).join('')}</ul>
-  <div class="head"><h2>${T('pilot')}</h2></div><ul class="lst"><li><span>${T('k1')}</span><strong>${al.length}</strong></li><li><span>${T('k2')}</span><strong>${al.length?Math.round(ac.length/al.length*100):0}%</strong></li><li><span>${T('k3')}</span><strong>${w.length?span(w[w.length>>1]):T('notYet')}</strong></li><li><span>${T('k4')}</span><strong>${iv.filter(x=>x.buy).length} / ${iv.length}</strong></li></ul>`;
+  ${mode==='demo'||owner?`<div class="head"><h2>${T('pilot')}</h2></div><ul class="lst"><li><span>${T('k1')}</span><strong>${al.length}</strong></li><li><span>${T('k2')}</span><strong>${al.length?Math.round(ac.length/al.length*100):0}%</strong></li><li><span>${T('k3')}</span><strong>${w.length?span(w[w.length>>1]):T('notYet')}</strong></li><li><span>${T('k4')}</span><strong>${iv.filter(x=>x.buy).length} / ${iv.length}</strong></li></ul>`:''}${mode==='real'?`<div class="acts">${owner?`<button class="btn" data-a="mnew">${T('mnew')}</button>`:''}<button class="btn" data-a="demo">${T('seeDemo')}</button></div>`:''}`;
 }
+const tabs=()=>['board','mine',...(opened()?['rank']:[]),...(mode==='demo'||Object.keys(S().missions).length?['mission']:[]),'me'];
 function render(){
-  const n=todo().length;document.body.className='on-'+tab;$('tool').hidden=tab!=='board';
-  $('tabs').innerHTML=['board','mine','rank','mission','me'].map(k=>`<button data-a="go" data-v="${k}"${k===tab?' aria-current="page"':''}>${T(k)}${k==='mine'&&n?`<i>${n}</i>`:''}</button>`).join('');
+  if(!tabs().includes(tab))tab='board';
+  const n=todo().length;document.body.className='on-'+tab;{const n=jobs().filter(j=>j.s==='open'&&j.by!==me).length,few=mode==='real'&&n<5&&!$('q').value,first=few&&!jobs().some(j=>j.by===me);$('tool').hidden=tab!=='board'||first;$('q').hidden=few}
+  $('tabs').innerHTML=tabs().map(k=>`<button data-a="go" data-v="${k}"${k===tab?' aria-current="page"':''}>${T(k)}${k==='mine'&&n?`<i>${n}</i>`:''}</button>`).join('');
   const wait=mode==='real'&&got<COLS.length&&!late;
   $('main').innerHTML=wait?`<p class="mut">${T('loading')}</p>`:(late&&mode==='real'?`<p class="mut" style="margin-bottom:16px">${T('slow')}</p>`:'')+({board:vBoard,mine:vMine,rank:vRank,mission:vMission,me:vMe}[tab])();
-  const b=S().people[me]?balance(me):20;$('bal').textContent='ㅍ'+b;$('bal').setAttribute('aria-label',pum(b));
-  $('modeText').textContent=T(mode==='demo'?'demo':'live');$('modeBtn').textContent=T(mode==='demo'?'start':'sample');$('strip').classList.toggle('live',mode==='real');
+  const b=S().people[me]?balance(me):20;$('bal').textContent='ㅍ'+(wait?'':b);$('bal').setAttribute('aria-label',pum(b));
+  $('strip').style.display=mode==='real'?'none':'';$('rig').style.paddingTop=mode==='real'?'22px':'';$('modeText').textContent=T('demo');$('modeBtn').textContent=T(member?'backTo':'start');
   pads();if($('view').open)drawView();
 }
 
@@ -403,7 +435,7 @@ $('pCats').addEventListener('change',e=>{if(document.querySelectorAll('#pCats :c
 const nid=()=>now().toString(36)+Math.random().toString(36).slice(2,7),V=i=>$(i).value.trim();
 const on=(f,fn)=>$(f).addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter||e.target.querySelector('.go');if(b)b.disabled=true;try{await fn()}finally{if(b)b.disabled=false}});
 on('askF',async()=>{const p=price();if(balance(me)<p)return askUI();const id=nid(),j={by:me,title:V('qTitle'),cat:$('qCat').value,want:$('qWant').value,body:V('qBody'),pass:V('qPass'),price:p,due:now()+$('qDue').value*H,tOpen:now(),status:'open'};if(ctx.to)j.to=ctx.to;
-  if(await put('jobs',id,j,'post_job',{p_title:j.title,p_cat:j.cat,p_want:j.want,p_body:j.body,p_pass:j.pass,p_size:+document.querySelector('[name=size]:checked').value,p_hours:+$('qDue').value,p_to:j.to||null})){hide();$('askF').reset();$('qDue').value='24';ctx.to=null;tab='mine';render();toast(T('t_post'));sim(id)}});
+  if(await put('jobs',id,j,'post_job',{p_title:j.title,p_cat:j.cat,p_want:j.want,p_body:j.body,p_pass:j.pass,p_size:+document.querySelector('[name=size]:checked').value,p_hours:+$('qDue').value,p_to:j.to||null})){hide();$('askF').reset();$('qDue').value='24';ctx.to=null;tab=mode==='real'&&!opened()?'board':'mine';render();scrollTo(0,0);toast(T('t_post'));sim(id)}});
 on('sendF',async()=>{const j=S().jobs[ctx.job];if(!j||st(j)!=='claimed')return toast(T('t_gone'));if(await put('jobs',ctx.job,{status:'sent',result:V('rBody'),note:V('rNote'),tSent:now()},'send_result',{p_id:ctx.job,p_body:V('rBody'),p_note:V('rNote')})){hide();$('sendF').reset();toast(T('t_sent'));sim(ctx.job)}});
 on('backF',async()=>{if(await put('jobs',ctx.job,{status:'claimed',back:V('bNote'),due:Math.max(S().jobs[ctx.job].due,now()+D)},'review_job',{p_id:ctx.job,p_action:'back',p_note:V('bNote')})){hide();$('backF').reset();toast(T('t_back'));sim(ctx.job)}});
 on('joinF',async()=>{const d={name:V('pName'),ai:$('pAi').value,cats:CATS.filter((c,i)=>$('pc'+i).checked),line:V('pLine')};
@@ -426,10 +458,10 @@ async function share(){
   try{await Promise.all([document.fonts.load(F(80),'CLGPM0123456789%'),document.fonts.load(`800 80px Pretendard`,nm+CATS.map(T).join('')),document.fonts.load(`500 40px Pretendard`,tx(p.line))])}catch{}
   g.fillStyle='#161817';g.fillRect(0,0,X,Y);g.fillStyle='#ff4d14';g.fillRect(0,0,X,430);
   g.fillStyle='#160600';g.fontStretch='condensed';g.font=F(400);g.letterSpacing='-12px';g.fillText(CODE[p.ai]||'ETC',52,372);g.letterSpacing='0px';g.fontStretch='normal';
-  g.save();g.translate(850,60);g.scale(7.6,7.6);g.strokeStyle='#160600';g.lineWidth=3.4;g.stroke(new Path2D('M1 3H19M1 16H19M6 3V16M14 3V16'));g.restore();
+  g.fillStyle='#161817';g.beginPath();g.roundRect(740,84,276,276,36);g.fill();{const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(face(p.name,216));try{await im.decode();g.drawImage(im,770,116,216,216)}catch{}}
   g.fillStyle='#fff';let z=104;do g.font=F(z);while(g.measureText(nm).width>950&&(z-=4)>40);g.fillText(nm,64,556);g.fillStyle='#b9bdb9';g.font=F(38,500);g.fillText(tx(p.line||T(p.ai)),64,616,950);
-  CATS.forEach((k,i)=>{const y=700+i*68;g.fillStyle='#fff';g.font=F(36,600);g.fillText(T(k),64,y+30);for(let q=0;q<26;q++){g.fillStyle=f.v[i]&&q<f.v[i]/f.m*26?'#ff4d14':'#373a38';g.fillRect(290+q*24,y,17,38)}g.fillStyle='#fff';g.font=F(40);g.textAlign='right';g.fillText(f.v[i],1016,y+33);g.textAlign='left'});
-  g.fillStyle='#4a4d4b';g.fillRect(64,1072,952,3);[[s.hype,'hype'],[(s.rate||0)+'%','rate'],[s.rep,'rep']].forEach(([a,b],i)=>{g.fillStyle='#fff';g.font=F(104);g.fillText(a,64+i*330,1194);g.fillStyle='#b9bdb9';g.font=F(32,500);g.fillText(T(b),64+i*330,1244)});g.fillStyle='#fff';g.font=F(34,700);g.fillText('Pumasi',64,1312);
+  if(!(s.done+s.no)){g.fillStyle='#b9bdb9';g.font=F(40,500);g.fillText(T('good'),64,760);g.fillStyle='#fff';g.font=F(84);(p.cats||[]).forEach((k,i)=>g.fillText(T(k),64,870+i*108));g.fillStyle='#b9bdb9';g.font=F(36,500);g.fillText(T('fresh'),64,1240,950)}else CATS.forEach((k,i)=>{const y=700+i*68;g.fillStyle='#fff';g.font=F(36,600);g.fillText(T(k),64,y+30);for(let q=0;q<26;q++){g.fillStyle=f.v[i]&&q<f.v[i]/f.m*26?'#ff4d14':'#373a38';g.fillRect(290+q*24,y,17,38)}g.fillStyle='#fff';g.font=F(40);g.textAlign='right';g.fillText(f.v[i],1016,y+33);g.textAlign='left'});
+  if(s.done+s.no){g.fillStyle='#4a4d4b';g.fillRect(64,1072,952,3)}if(!(s.done+s.no))g.clearRect(0,0,0,0);else [[s.hype,'hype'],[(s.rate||0)+'%','rate'],[s.rep,'rep']].forEach(([a,b],i)=>{g.fillStyle='#fff';g.font=F(104);g.fillText(a,64+i*330,1194);g.fillStyle='#b9bdb9';g.font=F(32,500);g.fillText(T(b),64+i*330,1244)});g.fillStyle='#fff';g.font=F(34,700);g.fillText('Pumasi',64,1312);
   ctx.img=c.toDataURL('image/png');ctx.blob=await new Promise(r=>c.toBlob(r));view('share');
 }
 
@@ -460,11 +492,11 @@ const A={
   saveImg:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(ctx.blob);a.download='pumasi-card.png';a.click()},
   accept:()=>{hide();ctx.real=1;$('joinF').reset();$('joinT').textContent=T('reg');$('joinGo').textContent=T('regGo');show('join')},
   google:()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}),glink:()=>sb.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+location.pathname}}),
-  icopy:e=>copy(location.origin+location.pathname+'?i='+e.v)
+  icopy:async e=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'?i='+e.v);toast(T('t_link'))}catch{prompt(T('iCopy'),location.origin+location.pathname+'?i='+e.v)}},demo:()=>{tab='board';setMode('demo',1);scrollTo(0,0)},down:()=>$('main').scrollIntoView({behavior:'smooth'})
 };
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)return c.closest('dialog').close();const b=e.target.closest('[data-a]');if(b){A[b.dataset.a]?.({v:b.dataset.v,id:b.dataset.id});return}if(e.target.tagName==='DIALOG'){const r=e.target.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)e.target.close()}});
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-  const i='12345'.indexOf(e.key);if(i>=0)A.go({v:['board','mine','rank','mission','me'][i]});else if(/^[nNㅜ]$/.test(e.key)){e.preventDefault();openAsk()}else if(e.key==='/'){e.preventDefault();A.go({v:'board'});$('q').focus()}});
+  const i='12345'.indexOf(e.key);if(i>=0)tabs()[i]&&A.go({v:tabs()[i]});else if(/^[nNㅜ]$/.test(e.key)){e.preventDefault();openAsk()}else if(e.key==='/'){e.preventDefault();A.go({v:'board'});$('q').focus()}});
 $('askBtn').onclick=()=>openAsk();$('bal').onclick=()=>A.go({v:'me'});$('clr').onclick=()=>{fc=fa='';render()};
 $('langBtn').onclick=()=>{en=!en;try{localStorage.setItem('pumasi-lang',en?'en':'ko')}catch{}lang();render()};
 function setMode(m,save){mode=m;me=m==='demo'?'me':uid;was=null;fc=fa='';hide();if(save)try{localStorage.setItem('pumasi-mode',m)}catch{}render()}
@@ -473,7 +505,7 @@ $('modeBtn').onclick=()=>{if(mode==='real')return setMode('demo',1);if(!sb)retur
 /* 서버 */
 const CFG=window.PUMASI||{};let anon=true;
 function openInvite(){hide();const p=peek&&!peek.used?peek:null;$('invT').textContent=p?(p.owner?T('iOwner'):ko(p.name+' 쪽에서 너를 불렀어',p.name+' invited you')):T('iNeed');
-  $('invBody').innerHTML=p&&!p.owner?`<div class="plate"><div class="t"><span class="n">${CODE[p.ai]||'ETC'}</span>${MARK}</div><div class="d"><div class="nm">${esc(p.name)}</div><p class="mut">${esc(p.line||T(p.ai))}</p></div></div><p style="margin-top:14px">${T('iBonus')}</p>`:'';
+  $('invBody').innerHTML=p&&!p.owner?`<div class="plate"><div class="t"><span class="n">${CODE[p.ai]||'ETC'}</span><span class="fw">${face(p.name,84)}</span></div><div class="d"><div class="nm">${esc(p.name)}</div><p class="mut">${esc(p.line||T(p.ai))}</p></div></div><p style="margin-top:16px;font-weight:650">${T('iWhat')}</p><p class="note" style="margin-top:6px">${T('iBonus')}</p>`:p?`<p>${T('iWhat')}</p>`:'';
   $('codeF').hidden=!!p;$('invGo').hidden=!p;$('invGoogle').hidden=!CFG.google;show('inv')}
 async function look(c){icode=(c.match(/[?&]i=([a-z0-9]+)/i)?.[1]||c.trim());const {data,error}=await sb.rpc('peek_invite',{p_code:icode});peek=error?null:data;if(peek&&!peek.used)try{localStorage.setItem('pumasi-code',icode)}catch{}return peek&&!peek.used}
 on('codeF',async()=>{if(await look($('iCode').value))openInvite();else toast(T('t_badinv'))});
@@ -497,8 +529,7 @@ async function connect(){
   const {data}=await sb.auth.getSession();if(data.session){uid=data.session.user.id;anon=data.session.user.is_anonymous!==false;await refresh()}
   if(member){await sb.rpc('sync_invites');await refresh();if(chosen!=='demo'||c)setMode('real',1);let t;
     sb.channel('pumasi').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(t);t=setTimeout(refresh,250)}).subscribe();}
-  else if((c||saved)&&await look(c||saved))openInvite();
-  else if(c)toast(T('t_badinv'));
+  else{if(mode==='real')setMode('demo');if((c||saved)&&await look(c||saved))openInvite();else if(c)toast(T('t_badinv'))}
   setInterval(()=>{if(member&&!document.hidden)refresh()},CFG.poll||30000);document.addEventListener('visibilitychange',()=>{if(member&&!document.hidden)refresh()});
 }
 const hot=window.claude?.hot,Fs=()=>[...document.querySelectorAll('dialog input,dialog select,dialog textarea,#q')];
@@ -506,6 +537,7 @@ hot?.snapshot?.(()=>({v:2,mode,tab,fc,fa,demo,cur,to:ctx.to,job:ctx.job,mission:
 function start(d={}){
   lang();$('qDue').value='24';$('mDue').value='7';
   if(d.demo){mode=d.mode;tab=d.tab;cur=d.cur;fc=d.fc||'';fa=d.fa||'';if(d.v===2)demo=d.demo;ctx={to:d.to,job:d.job,mission:d.mission};if(mode==='real')me=uid;d.f?.forEach(([i,v])=>{const e=$(i);if(e)typeof v==='boolean'?e.checked=v:e.value=v})}
+  if(chosen==='real'&&CFG.url&&window.supabase&&!d.demo)mode='real';
   render();if(d.open&&d.open!=='view'&&(d.v===2||mode==='real')){show(d.open);if(d.open==='ask')askUI();if(d.open==='join')$('joinT').textContent=$('joinGo').textContent=T('reg')}
   if(mode==='demo')Object.keys(demo.jobs).forEach(i=>demo.jobs[i].by==='me'&&['open','claimed'].includes(demo.jobs[i].status)&&sim(i));
   connect();setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))render()},60000);
